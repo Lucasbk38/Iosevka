@@ -77,15 +77,24 @@ glyph-block Symbol-Arrow-Circular : for-width-kinds WideWidth1
 		local arrowX : Arch.adjust-x.top arrowMidX arcSW
 		local arrowXS : arrowX + [if fCcw 0.5 (-0.5)] * headLength
 		local arrowXE : arrowX + [if fCcw (-0.5) 0.5] * headLength
-		local arrowY : t - (0.5 * arcSW)
 
-		local circle : OShape.NoOvershoot t b l r arcSW ada adb
+		# Force a true circle: use the smaller of the two extents, centered
+		local diameter : Math.min (r - l) (t - b)
+		local cx : (l + r) / 2
+		local cy : (t + b) / 2
+		local cl : cx - diameter / 2
+		local cr : cx + diameter / 2
+		local ct : cy + diameter / 2
+		local cb : cy - diameter / 2
+		local arrowY : ct - (0.5 * arcSW)
+
+		local circle : OShape.NoOvershoot ct cb cl cr arcSW ada adb
 		set-width MosaicWidth
 		if fClosed
 			include circle
 			include : union
 				difference
-					OShape.NoOvershoot t b l r arcSW ada adb
+					OShape.NoOvershoot ct cb cl cr arcSW ada adb
 					intersection [MaskAbove SymbolMid] [[if fCcw MaskLeft MaskRight] arrowX]
 				difference
 					dispiro
